@@ -5,6 +5,7 @@ import { readFileSync, unlinkSync } from 'fs';
 import { PDFParse } from 'pdf-parse';
 import Chunk from '../models/chunk.js';
 import { createEmbedding } from '../utils/embeddings.js';
+import { getCacheValue, setCacheValue, deleteCacheValue } from '../utils/cache.js';
 
 export const uploadDocument = async (req: Request, res: Response) => {
  if (!req.file) {
@@ -46,6 +47,8 @@ export const uploadDocument = async (req: Request, res: Response) => {
    userId: req.user!.userId,
  });
 
+deleteCacheValue(`documents-list:${req.user!.userId}`);
+
  await Promise.all(
   chunks.map(async (text) => {
     const embedding = await createEmbedding(text);
@@ -62,11 +65,26 @@ export const uploadDocument = async (req: Request, res: Response) => {
 
 export const getDocuments = async(req: Request, res: Response): Promise<void> => {
   const userId = req.user!.userId;
+  const cacheKey = `documents-list:${userId}`;
+  const cached = getCacheValue(cacheKey);
+
+    if (cached) {
+    res.status(200).json({
+    success: true,
+    data: cached,
+    error: null
+  });
+    return;
+  }
 
   const documents = await Document.find({ userId });
+
+   const responseData = { data: documents };
+  setCacheValue(cacheKey, responseData, 30 * 1000);
+
   res.status(200).json({
     success: true,
-    data: documents,
+    data: responseData,
     error: null
   });
 };
@@ -102,5 +120,8 @@ export const deleteDocument = async (
   }
 
   await Chunk.deleteMany({ documentId: document._id });
+
+deleteCacheValue(`documents-list:${req.user!.userId}`);
+
   res.status(204).send();
 };

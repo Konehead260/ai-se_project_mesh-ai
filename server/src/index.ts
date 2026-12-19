@@ -4,13 +4,16 @@ dotenv.config();
 import mongoose from 'mongoose';
 import express from 'express';
 import indexRouter from './routes/index.js';
-import { logger } from './middleware/logger.js'
+
+import morgan from 'morgan';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 
 const app = express();
 
+
+app.set('trust proxy', 1);
 app.use(express.json());
-app.use(logger);
+app.use(morgan(process.env.NODE_ENV === 'production' ?  'dev' : 'dev'));
 app.use(indexRouter);
 
 app.get("/health", (req, res): void => {
