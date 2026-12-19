@@ -79,12 +79,11 @@ export const getDocuments = async(req: Request, res: Response): Promise<void> =>
 
   const documents = await Document.find({ userId });
 
-   const responseData = { data: documents };
-  setCacheValue(cacheKey, responseData, 30 * 1000);
+  setCacheValue(cacheKey, documents, 30 * 1000);
 
   res.status(200).json({
     success: true,
-    data: responseData,
+    data: documents,
     error: null
   });
 };
