@@ -64,6 +64,5 @@ export const getChat = async (req: Request, res: Response): Promise<void> => {
 };
 
 export const deleteChat = (req: Request, res: Response): void => {
-  const { id } = req.params; 
-   res.status(204).send();
+  res.status(204).send();
 };
