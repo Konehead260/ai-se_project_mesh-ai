@@ -24,7 +24,7 @@ app.get("/health", (req, res): void => {
   });
 });
 
-app.get('/test-error', (req, res) => {
+app.get('/test-error', () => {
   throw new Error('Test error');
 });
 
