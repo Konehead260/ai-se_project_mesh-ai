@@ -14,7 +14,7 @@ const app = express();
 
 app.set('trust proxy', 1);
 app.use(express.json());
-app.use(morgan(process.env.NODE_ENV === 'production' ?  'production' : 'dev'));
+app.use(morgan(process.env.NODE_ENV === 'production' ?  'combined' : 'dev'));
 app.use(indexRouter);
 
 app.get("/health", (req, res): void => {
